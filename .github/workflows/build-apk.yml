@@ -1,0 +1,35 @@
+name: Build ULTRON APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Project ZIP
+        run: |
+          mkdir project
+          unzip -q "$(find . -maxdepth 1 -iname '*.zip' | head -n 1)" -d project
+
+      - name: Build APK
+        run: |
+          cd project
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ULTRON-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
